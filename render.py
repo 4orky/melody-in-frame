@@ -22,6 +22,9 @@ comparing them against the judge's brief):
     flagged heads for eighth notes (beat 1/2). Stems go up for
     notes on/below the middle line, down for notes above it.
     Middle C (C4) sits on its own ledger line below the staff.
+  * A gold phrasing slur arcs over the staff from the first note to
+    the last, tying the eight notes into one phrase and balancing
+    the space between the hero line and the staff.
   * Every note is labelled with its name under the staff, and its
     beat value (1 or 1/2) beneath that, so the melody is readable
     even without reading the staff.
@@ -124,6 +127,14 @@ def draw_note(img, draw, x, y, eighth, up, color):
             draw_flag(draw, sx, y + 76, False, color)
 
 
+def draw_slur(draw, x0, x1, base_y, lift, color, width=3):
+    """Phrasing slur: a shallow gold arc above the staff, tying the
+    eight notes into a single melodic phrase."""
+    mid = (x0 + x1) // 2
+    pts = bezier((x0, base_y), (mid, base_y - lift), (x1, base_y))
+    draw.line(pts, fill=color, width=width, joint="curve")
+
+
 def render():
     img = Image.new("RGB", (W, H), BG)
     draw = ImageDraw.Draw(img)
@@ -159,6 +170,10 @@ def render():
 
     # The eight notes, evenly spaced, with name + beat under each.
     xs = [150 + i * 104 for i in range(8)]
+    # Phrasing slur over the staff, from the first note to the last.
+    # Deeper and a touch heavier than the first draft so it reads as
+    # a deliberate phrasing mark, not a stray hairline.
+    draw_slur(draw, xs[0], xs[7], 430, 140, GOLD, width=4)
     for i, (note, beat) in enumerate(zip(NOTES, BEATS)):
         y = PITCH_Y[note]
         x = xs[i]
