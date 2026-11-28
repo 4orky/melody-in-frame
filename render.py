@@ -17,6 +17,17 @@ _BRASS = (176, 141, 46)
 _GREY = (110, 110, 100)
 _TOP = 436
 _GAP = 32
+# Staff geometry: five lines, _GAP px apart, spanning _STAFF_LEFT.._STAFF_RIGHT.
+# The note columns sit on the same grid: first column at x=150, pitch 104 px.
+_STAFF_LEFT = 110
+_STAFF_RIGHT = 914
+_STAFF_LINES = 5
+_FIRST_COL = 150
+_COL_PITCH = 104
+def _staff_line_y(row):
+    return _TOP + row * _GAP
+def _note_column(k):
+    return _FIRST_COL + _COL_PITCH * k
 _OFFSETS = {"F5": 0, "E5": 1, "D5": 2, "C5": 3, "B4": 4, "A4": 5, "G4": 6, "F4": 7, "E4": 8, "D4": 9, "C4": 10}
 _FONT_DIR = "/usr/share/fonts/truetype/dejavu"
 _SERIF = _FONT_DIR + "/DejaVuSerif.ttf"
@@ -87,12 +98,12 @@ def _paint_card():
     pen.line([(150, 292), (330, 292)], fill=_BRASS, width=2)
     pen.line([(_SIDE - 330, 292), (_SIDE - 150, 292)], fill=_BRASS, width=2)
     pen.polygon([(_SIDE // 2, 284), (_SIDE // 2 + 8, 292), (_SIDE // 2, 300), (_SIDE // 2 - 8, 292)], fill=_BRASS)
-    for row in range(5):
-        line_y = _TOP + row * _GAP
-        pen.line([(110, line_y), (914, line_y)], fill=_NAVY, width=3)
-    pen.line([(110, _TOP), (110, _TOP + 4 * _GAP)], fill=_NAVY, width=4)
-    pen.line([(914, _TOP), (914, _TOP + 4 * _GAP)], fill=_NAVY, width=4)
-    cols = [150 + 104 * k for k in range(8)]
+    for row in range(_STAFF_LINES):
+        line_y = _staff_line_y(row)
+        pen.line([(_STAFF_LEFT, line_y), (_STAFF_RIGHT, line_y)], fill=_NAVY, width=3)
+    pen.line([(_STAFF_LEFT, _TOP), (_STAFF_LEFT, _TOP + 4 * _GAP)], fill=_NAVY, width=4)
+    pen.line([(_STAFF_RIGHT, _TOP), (_STAFF_RIGHT, _TOP + 4 * _GAP)], fill=_NAVY, width=4)
+    cols = [_note_column(k) for k in range(8)]
     _arc(pen, cols[0], cols[7], 430, 140, _BRASS, 4)
     for k in range(8):
         pitch = _PITCHES[k]
